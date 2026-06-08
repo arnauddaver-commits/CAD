@@ -18,9 +18,9 @@ ep_passage = 16;    // longueur du corps de passage (hors bride)
 // -------------------------
 // Affichage
 // -------------------------
-mode_coupe         = false;    // true = demi-piece ouverte
+mode_coupe         = true;    // true = demi-piece ouverte
 show_bouchon       = true;   // false au debut pour verifier la femelle
-bouchon_verrouille = false;   // false = vue eclatee, true = position verrouillee
+bouchon_verrouille = true;   // false = vue eclatee, true = position verrouillee
 
 // -------------------------
 // Couleurs
@@ -91,7 +91,7 @@ profondeur_poignee            = 5;
 // Marges verticales
 // -------------------------
 marge_ergot_sous_tete   = 2.4;
-marge_assise_joint      = 0.10;
+marge_assise_joint      = 0.5;    // jeu entre fond bouchon et fond alesage
 
 
 // =====================================================
