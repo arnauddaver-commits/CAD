@@ -21,7 +21,7 @@ ep_passage = 16;    // longueur du corps de passage (hors bride)
 mode_coupe         = true;    // true = demi-piece ouverte (coupe verticale)
 mode_coupe_ergot   = false;    // true = tranche horizontale au niveau des ergots
 show_bouchon       = true;   // false au debut pour verifier la femelle
-bouchon_verrouille = true;   // false = vue eclatee, true = position verrouillee
+bouchon_verrouille = false;   // false = vue eclatee, true = position verrouillee
 
 // -------------------------
 // Couleurs
@@ -88,7 +88,15 @@ retrait_tete            = 0;      // tete affleurante (0 = ras, negatif = en sai
 ratio_longueur_poignee        = 0.60;
 ratio_largeur_barre_poignee   = 0.2;
 ratio_largeur_poche_poignee   = 0.10;
-profondeur_poignee            = 7;    // profondeur des poches de prehension (7mm sur 8mm de tete)
+profondeur_poignee            = 7;    // profondeur des poches de prehension
+ratio_longueur_poignee        = 0.75; // poignees plus longues pour meilleure prise en main
+
+// -------------------------
+// Allegement bouchon
+// -------------------------
+// Cavite cylindrique ouverte par le bas (cote interieur) = imprimable sans support
+d_allegement_bouchon = 100.0;  // diametre du cylindre de soustraction (< d_corps_bouchon - 2*ep_paroi_min)
+ep_paroi_min         = 3.5;    // epaisseur minimale de paroi conservee autour de la cavite
 
 // -------------------------
 // Marges verticales
@@ -387,19 +395,29 @@ module tete_bouchon() {
 // =====================================================
 
 module bouchon_baionnette() {
-    union() {
-        // 1) portee d'appui sur le joint
-        cylinder(d = d_portee_joint, h = h_portee_joint);
+    difference() {
+        union() {
+            // 1) portee d'appui sur le joint
+            cylinder(d = d_portee_joint, h = h_portee_joint);
 
-        // 2) corps du bouchon
-        cylinder(d = d_corps_bouchon, h = h_corps_bouchon);
+            // 2) corps du bouchon
+            cylinder(d = d_corps_bouchon, h = h_corps_bouchon);
 
-        // 3) ergots
-        ergots_baionnette();
+            // 3) ergots
+            ergots_baionnette();
 
-        // 4) tete du bouchon
-        translate([0,0,h_corps_bouchon])
-            tete_bouchon();
+            // 4) tete du bouchon
+            translate([0,0,h_corps_bouchon])
+                tete_bouchon();
+        }
+
+        // 5) allegement: cavite cylindrique ouverte par le bas
+        //    s'arrete a ep_paroi_min sous la tete, ouverte cote interieur = pas de support
+        translate([0, 0, -eps])
+            cylinder(
+                d = d_allegement_bouchon,
+                h = h_corps_bouchon - ep_paroi_min + eps
+            );
     }
 }
 
