@@ -18,7 +18,7 @@ ep_passage = 16;    // longueur du corps de passage (hors bride)
 // -------------------------
 // Affichage
 // -------------------------
-mode_coupe         = true;    // true = demi-piece ouverte (coupe verticale)
+mode_coupe         = false;    // true = demi-piece ouverte (coupe verticale)
 mode_coupe_ergot   = false;    // true = tranche horizontale au niveau des ergots
 show_bouchon       = true;   // false au debut pour verifier la femelle
 bouchon_verrouille = false;   // false = vue eclatee, true = position verrouillee
@@ -54,7 +54,7 @@ nb_vis          = 8;
 marge_pcd_bride = 20.0;   // marge entre bord bride et cercle de percage
 d_trou_vis      = 6.6;    // passage libre M6
 d_tete_vis      = 11.5;
-h_tete_vis      = 3.5;
+h_tete_vis      = 2;
 
 // -------------------------
 // Baionnette
@@ -82,14 +82,11 @@ jeu_logement_tete       = 0.5;
 retrait_tete            = 0;      // tete affleurante (0 = ras, negatif = en saillie)
 
 // -------------------------
-// Poignee encastree
+// Poignee / prise en main
 // -------------------------
-// Poignee affleurante / encastree qui remplace l'hexagone
-ratio_longueur_poignee        = 0.60;
-ratio_largeur_barre_poignee   = 0.2;
-ratio_largeur_poche_poignee   = 0.10;
-profondeur_poignee            = 7;    // profondeur des poches de prehension
-ratio_longueur_poignee        = 0.75; // poignees plus longues pour meilleure prise en main
+largeur_barre_poignee = 30.0;  // largeur de la barre centrale de prehension
+profondeur_poignee    = 7;     // profondeur de la cuvette depuis le dessus
+ep_bord_tete          = 7.0;  // epaisseur du bord annulaire autour de la cuvette
 
 // -------------------------
 // Allegement bouchon
@@ -154,11 +151,8 @@ d_tete_bouchon       = d_passage + marge_tete_sur_passage;
 d_logement_tete      = d_tete_bouchon + jeu_logement_tete;
 profondeur_logement_tete = h_tete_bouchon + retrait_tete;
 
-// Poignee encastree
-longueur_poignee        = d_tete_bouchon * ratio_longueur_poignee;
-largeur_barre_poignee   = max(16, d_tete_bouchon * ratio_largeur_barre_poignee);
-largeur_poche_poignee   = max(12, d_tete_bouchon * ratio_largeur_poche_poignee);
-ecartement_poches       = largeur_barre_poignee + largeur_poche_poignee;
+// Poignee
+// (largeur_barre_poignee est directement le parametre, pas un derive)
 
 // Corps du bouchon
 h_corps_bouchon = h_piece - profondeur_logement_tete - z_assise_bouchon;
@@ -193,25 +187,25 @@ module secteur_annulaire_2d(r_int, r_ext, angle_deg) {
     }
 }
 
-// Capsule 2D pour creer des poches a bouts ronds
-module capsule_2d(L, W) {
-    hull() {
-        translate([-(L/2 - W/2), 0])
-            circle(d = W);
-        translate([ (L/2 - W/2), 0])
-            circle(d = W);
+// Demi-disque 2D : plat a y=0, courbe vers y>0
+module demi_disque_2d(d) {
+    intersection() {
+        circle(d = d);
+        translate([-d/2, 0]) square([d, d/2]);
     }
 }
 
-// Deux poches qui laissent une barre centrale de prehension
+// Deux demi-disques de chaque cote de la barre centrale
+// plat contre la barre, arrondi vers le bord exterieur de la tete
 module poches_poignee_encastree_2d() {
-    union() {
-        translate([0, ecartement_poches/2])
-            capsule_2d(longueur_poignee, largeur_poche_poignee);
+    // poche superieure
+    translate([0,  largeur_barre_poignee/2])
+        demi_disque_2d(longueur_poignee);
 
-        translate([0, -ecartement_poches/2])
-            capsule_2d(longueur_poignee, largeur_poche_poignee);
-    }
+    // poche inferieure (mirroir)
+    translate([0, -largeur_barre_poignee/2])
+        mirror([0, 1, 0])
+            demi_disque_2d(longueur_poignee);
 }
 
 
@@ -374,18 +368,25 @@ module ergots_baionnette() {
 
 
 // =====================================================
-// TETE DU BOUCHON AVEC POIGNEE ENCASTREE
+// TETE DU BOUCHON : CUVETTE + BARRE DE PREHENSION
 // =====================================================
 
 module tete_bouchon() {
-    difference() {
-        // tete pleine
-        cylinder(d = d_tete_bouchon, h = h_tete_bouchon);
-
-        // deux poches laterales fraisees depuis la face superieure
-        translate([0,0,h_tete_bouchon - profondeur_poignee])
-            linear_extrude(height = profondeur_poignee + eps, convexity = 10)
-                poches_poignee_encastree_2d();
+    d_cavite = d_tete_bouchon - 2 * ep_bord_tete;
+    union() {
+        // couronne : cylindre plein minus cuvette depuis le dessus
+        difference() {
+            cylinder(d = d_tete_bouchon, h = h_tete_bouchon);
+            translate([0, 0, h_tete_bouchon - profondeur_poignee])
+                cylinder(d = d_cavite, h = profondeur_poignee + eps);
+        }
+        // barre de prehension : intersection cylindre-cavite x rectangle
+        translate([0, 0, h_tete_bouchon - profondeur_poignee])
+            intersection() {
+                cylinder(d = d_cavite, h = profondeur_poignee);
+                translate([0, 0, profondeur_poignee / 2])
+                    cube([d_cavite, largeur_barre_poignee, profondeur_poignee], center = true);
+            }
     }
 }
 
