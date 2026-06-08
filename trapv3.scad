@@ -18,10 +18,10 @@ ep_passage = 16;    // longueur du corps de passage (hors bride)
 // -------------------------
 // Affichage
 // -------------------------
-mode_coupe         = false;    // true = demi-piece ouverte (coupe verticale)
-mode_coupe_ergot   = false;    // true = tranche horizontale au niveau des ergots
+mode_coupe         = true;    // true = demi-piece ouverte (coupe verticale)
+mode_coupe_ergot   = true;    // true = tranche horizontale au niveau des ergots
 show_bouchon       = true;   // false au debut pour verifier la femelle
-bouchon_verrouille = false;   // false = vue eclatee, true = position verrouillee
+bouchon_verrouille = true;   // false = vue eclatee, true = position verrouillee
 
 // -------------------------
 // Couleurs
@@ -87,6 +87,7 @@ retrait_tete            = 0;      // tete affleurante (0 = ras, negatif = en sai
 largeur_barre_poignee = 30.0;  // largeur de la barre centrale de prehension
 profondeur_poignee    = 7;     // profondeur de la cuvette depuis le dessus
 ep_bord_tete          = 7.0;  // epaisseur du bord annulaire autour de la cuvette
+c_biseau              = 3.0;   // taille du biseau sur les aretes de la tete (45 deg)
 
 // -------------------------
 // Allegement bouchon
@@ -371,22 +372,42 @@ module ergots_baionnette() {
 // TETE DU BOUCHON : CUVETTE + BARRE DE PREHENSION
 // =====================================================
 
+// Tete = anneau (bord ep_bord_tete) + barre traversante + biseaux sur les aretes superieures
+// Cuvette traversante : aucun pont, aucun support en impression tete-en-bas
 module tete_bouchon() {
     d_cavite = d_tete_bouchon - 2 * ep_bord_tete;
-    union() {
-        // couronne : cylindre plein minus cuvette depuis le dessus
-        difference() {
-            cylinder(d = d_tete_bouchon, h = h_tete_bouchon);
-            translate([0, 0, h_tete_bouchon - profondeur_poignee])
-                cylinder(d = d_cavite, h = profondeur_poignee + eps);
-        }
-        // barre de prehension : intersection cylindre-cavite x rectangle
-        translate([0, 0, h_tete_bouchon - profondeur_poignee])
-            intersection() {
-                cylinder(d = d_cavite, h = profondeur_poignee);
-                translate([0, 0, profondeur_poignee / 2])
-                    cube([d_cavite, largeur_barre_poignee, profondeur_poignee], center = true);
+    difference() {
+        union() {
+            // anneau exterieur
+            difference() {
+                cylinder(d = d_tete_bouchon, h = h_tete_bouchon);
+                translate([0, 0, -eps])
+                    cylinder(d = d_cavite, h = h_tete_bouchon + 2*eps);
             }
+            // barre centrale
+            intersection() {
+                cylinder(d = d_cavite, h = h_tete_bouchon);
+                translate([0, 0, h_tete_bouchon / 2])
+                    cube([d_cavite, largeur_barre_poignee, h_tete_bouchon], center = true);
+            }
+        }
+
+        // biseau sur l'arete interieure haute de la cuvette (anneau)
+        translate([0, 0, h_tete_bouchon - c_biseau])
+            cylinder(d1 = d_cavite, d2 = d_cavite + 2*c_biseau, h = c_biseau + eps);
+
+        // biseau sur l'arete superieure de la barre cote y = +W/2
+        // prisme triangulaire extrude le long de X (rotate [0,90,0] : Z->+X)
+        translate([0, largeur_barre_poignee/2, h_tete_bouchon])
+            rotate([0, 90, 0])
+                linear_extrude(d_cavite + 2, center = true, convexity = 2)
+                    polygon([[0, 0], [0, -c_biseau], [c_biseau, 0]]);
+
+        // biseau sur l'arete superieure de la barre cote y = -W/2
+        translate([0, -largeur_barre_poignee/2, h_tete_bouchon])
+            rotate([0, 90, 0])
+                linear_extrude(d_cavite + 2, center = true, convexity = 2)
+                    polygon([[0, 0], [0, c_biseau], [c_biseau, 0]]);
     }
 }
 
