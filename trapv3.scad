@@ -76,7 +76,7 @@ h_tete_bouchon          = 4.0;
 
 // Logement de tete
 jeu_logement_tete       = 0.5;
-retrait_tete            = 0.4;   // tete 0.4 mm sous la surface
+retrait_tete            = 0;      // tete affleurante (0 = ras, negatif = en saillie)
 
 // -------------------------
 // Poignee encastree
@@ -127,7 +127,8 @@ d_portee_joint = d_joint_ext - 0.5;
 h_portee_joint = 1.5;
 
 // Position axiale de la face basse du bouchon verrouille
-z_assise_bouchon = z_butee - prof_gorge + marge_assise_joint;
+// Le corps (d_corps_bouchon) ne peut pas descendre sous z_butee (epaulement Ø alesage)
+z_assise_bouchon = z_butee + marge_assise_joint;
 
 // Bouchon
 d_corps_bouchon = d_alesage - 2 * jeu_radial_bouchon;
