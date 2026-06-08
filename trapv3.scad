@@ -18,7 +18,8 @@ ep_passage = 16;    // longueur du corps de passage (hors bride)
 // -------------------------
 // Affichage
 // -------------------------
-mode_coupe         = true;    // true = demi-piece ouverte
+mode_coupe         = true;    // true = demi-piece ouverte (coupe verticale)
+mode_coupe_ergot   = false;    // true = tranche horizontale au niveau des ergots
 show_bouchon       = true;   // false au debut pour verifier la femelle
 bouchon_verrouille = true;   // false = vue eclatee, true = position verrouillee
 
@@ -68,11 +69,13 @@ jeu_radial_bouchon      = 0.30;
 jeu_baionnette_radial   = 0.45;
 jeu_baionnette_ang      = 4;
 
+marge_ergot_sous_tete   = 5.0;    // distance entre centre ergot et face superieure du corps
+
 // -------------------------
 // Tete du bouchon en retrait
 // -------------------------
 marge_tete_sur_passage  = 30.0;
-h_tete_bouchon          = 4.0;
+h_tete_bouchon          = 8.0;    // hauteur de la tete (augmentee pour poignee profonde)
 
 // Logement de tete
 jeu_logement_tete       = 0.5;
@@ -85,12 +88,11 @@ retrait_tete            = 0;      // tete affleurante (0 = ras, negatif = en sai
 ratio_longueur_poignee        = 0.60;
 ratio_largeur_barre_poignee   = 0.2;
 ratio_largeur_poche_poignee   = 0.10;
-profondeur_poignee            = 5;
+profondeur_poignee            = 7;    // profondeur des poches de prehension (7mm sur 8mm de tete)
 
 // -------------------------
 // Marges verticales
 // -------------------------
-marge_ergot_sous_tete   = 2.4;
 marge_assise_joint      = 0.5;    // jeu entre fond bouchon et fond alesage
 
 
@@ -449,13 +451,29 @@ module assemblage() {
 // AFFICHAGE FINAL
 // =====================================================
 
-if (mode_coupe) {
-    difference() {
+// Coupe verticale (demi-piece) — activee par mode_coupe
+module vue_coupe_verticale() {
+    if (mode_coupe) {
+        difference() {
+            assemblage();
+            translate([-d_bride, 0, -10])
+                cube([2*d_bride, d_bride, h_corps_bouchon + h_tete_bouchon + h_piece + 60]);
+        }
+    } else {
         assemblage();
+    }
+}
 
-        translate([-d_bride, 0, -10])
-            cube([2*d_bride, d_bride, h_corps_bouchon + h_tete_bouchon + h_piece + 60]);
+// Coupe verticale au travers d'un ergot — activee par mode_coupe_ergot
+// Plan de coupe oriente a angle_verrouillage (centre de l'ergot en position fermee)
+// Combinable avec mode_coupe pour obtenir une coupe quart-de-piece
+if (mode_coupe_ergot) {
+    difference() {
+        vue_coupe_verticale();
+        rotate([0, 0, angle_verrouillage])
+            translate([-d_bride, 0, -10])
+                cube([2*d_bride, d_bride, h_corps_bouchon + h_tete_bouchon + h_piece + 60]);
     }
 } else {
-    assemblage();
+    vue_coupe_verticale();
 }
