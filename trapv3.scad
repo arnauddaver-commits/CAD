@@ -289,8 +289,8 @@ module canal_verrouillage_baionnette(angle0) {
 
 module detente_baionnette(angle0) {
     rotate([0,0,angle0 + angle_verrouillage])
-        translate([0,0,z_verrou - hauteur_ergot/2 - 0.5])
-            linear_extrude(height = hauteur_ergot + 1.0, convexity = 10)
+        translate([0,0,z_verrou - hauteur_ergot/2 - 0.15])
+            linear_extrude(height = hauteur_ergot + 0.30, convexity = 10)
                 secteur_annulaire_2d(
                     r_logement_int,
                     r_logement_ext,
