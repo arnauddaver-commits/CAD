@@ -18,10 +18,10 @@ ep_passage = 16;    // longueur du corps de passage (hors bride)
 // -------------------------
 // Affichage
 // -------------------------
-mode_coupe         = true;    // true = demi-piece ouverte (coupe verticale)
-mode_coupe_ergot   = true;    // true = tranche horizontale au niveau des ergots
+mode_coupe         = false;    // true = demi-piece ouverte (coupe verticale)
+mode_coupe_ergot   = false;    // true = tranche horizontale au niveau des ergots
 show_bouchon       = true;   // false au debut pour verifier la femelle
-bouchon_verrouille = true;   // false = vue eclatee, true = position verrouillee
+bouchon_verrouille = false;   // false = vue eclatee, true = position verrouillee
 
 // -------------------------
 // Couleurs
